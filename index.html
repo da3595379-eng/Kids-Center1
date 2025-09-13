@@ -1,0 +1,379 @@
+
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Squares Navigation</title>
+  <style>
+    :root{
+      --accent: #C9B194;
+    }
+    *{box-sizing:border-box;margin:0;padding:0}
+    html,body{height:100%}
+    body{
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      background:linear-gradient(180deg,#f6f4f1 0%, #ffffff 100%);
+      font-family:system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+      overflow:hidden;
+
+  direction: ltr;
+ }
+   
+
+    .container{
+      display:flex;
+      gap:3.5rem;
+      align-items:flex-start;
+      justify-content:flex-start;
+      width:90%;
+      max-width:700px;
+      padding:2rem;
+    }
+
+    .square{
+      width:260px;
+      height:260px;
+      border-radius:20px; 
+      background:var(--accent);
+      box-shadow:0 6px 20px rgba(0,0,0,0.08);
+      border:8px solid rgba(0,0,0,0.06);
+      cursor:pointer;
+      display:flex;
+      align-items:center;
+      justify-content:flex-start;
+      font-size:1.6rem;
+      font-weight:bold;
+      opacity:0;
+      transform:translateX(0);
+      color: white;
+      padding-left: 1.5rem;
+      text-shadow: 0 0 5px rgba(0,0,0,0.3);
+      line-height: 1.3;
+    }
+
+    @keyframes slideInFromLeft{
+      0%{transform:translateX(-160%); opacity:0}
+      60%{transform:translateX(20%); opacity:1}
+      100%{transform:translateX(0); opacity:1}
+    }
+    @keyframes slideInFromRight{
+      0%{transform:translateX(160%); opacity:0}
+      60%{transform:translateX(-20%); opacity:1}
+      100%{transform:translateX(0); opacity:1}
+    }
+
+    .square.left{ animation:slideInFromLeft 1s cubic-bezier(.2,.9,.2,1) forwards; }
+    .square.right{ animation:slideInFromRight 1s cubic-bezier(.2,.9,.2,1) .18s forwards; }
+
+    /* inner page */
+    .inner-page{
+      display:none;
+      flex-direction:column;
+      gap:20px;
+      align-items:flex-start;
+      justify-content:flex-start;
+      width:90%;
+      max-width:700px;
+      height:100%;
+      padding: 2rem;
+      color: white;
+      font-weight: bold;
+      font-size: 1.25rem;
+      text-shadow: 0 0 5px rgba(0,0,0,0.3);
+    }
+    .inner-box{
+      width:600px;
+      height:100px;
+      border-radius:12px;
+      background:var(--accent);
+      border:4px solid rgba(0,0,0,0.06);
+      box-shadow:0 4px 12px rgba(0,0,0,0.08);
+      opacity:0;
+      transform:translateY(30px);
+      animation:slideUp 0.5s forwards;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      user-select: none;
+    }
+    @keyframes slideUp{
+      0%{opacity:0; transform:translateY(30px)}
+      100%{opacity:1; transform:translateY(0)}
+    }
+
+    /* password modal */
+    .password-modal {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: var(--accent);
+      border: 6px solid rgba(0,0,0,0.06);
+      box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+      border-radius: 20px;
+      padding: 2rem;
+      width: 320px;
+      max-width: 90vw;
+      color: white;
+      font-weight: bold;
+      text-align: center;
+      z-index: 1000;
+      user-select: none;
+    }
+    .password-modal input[type="password"] {
+      width: 100%;
+      padding: 0.5rem 0.75rem;
+      border-radius: 8px;
+      border: none;
+      font-size: 1.5rem;
+      margin-top: 1rem;
+      outline: none;
+    }
+    .password-modal button {
+  margin-top: 1.5rem;
+  background:white ;
+  border: none;
+  border-radius: 8px; /* خليه نفس radius بتاع input */
+  padding: 0.75rem;   /* خليه زي input */
+  font-weight: bold;
+  font-size: 1rem;
+  color:#C9B194 ;
+  cursor: pointer;
+  transition: background 0.3s ease;
+  user-select: none;
+  width: 100%; /* <<< الإضافة دي هتخليه نفس عرض input */
+}
+
+    /* .password-modal button:hover {
+      background: rgba(0,0,0,0.4);
+    } */
+    .password-modal .error-message {
+      margin-top: 1rem;
+      color: #ff6b6b;
+      font-weight: 600;
+      font-size: 0.9rem;
+      min-height: 1.2rem;
+    }
+
+    /* overlay */
+    .overlay {
+      position: fixed;
+      top:0;
+      left:0;
+      width: 100vw;
+      height: 100vh;
+      background: rgba(0,0,0,0.5);
+      z-index: 900;
+    }
+
+    @media (max-width: 640px) {
+      .container {
+        flex-direction: column;
+        align-items: flex-start;
+        max-width: 90vw;
+        gap: 2rem;
+      }
+      .square {
+        width: 100%;
+        height: 180px;
+        font-size: 1.3rem;
+        padding-left: 1rem;
+        justify-content: flex-start;
+      }
+      .inner-page {
+        max-width: 90vw;
+        padding: 1rem;
+      }
+      .inner-box {
+        width: 100%;
+        height: 80px;
+      }
+      /* .password-modal {
+        width: 90vw;
+        padding: 1.5rem;
+      } */
+    }
+    #splashScreen {
+  position: fixed;
+  top:0;
+  left:0;
+  width:100%;
+  height:100%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  background:linear-gradient(180deg,#f6f4f1 0%, #ffffff 100%);
+  font-size:2.5rem;
+  font-weight:bold;
+  color: var(--accent);
+  z-index:2000;
+  animation: fadeOut 1s ease forwards;
+  animation-delay: 2.5s; /* يبدأ يختفي بعد 2.5 ثانية */
+}
+
+@keyframes fadeOut {
+  to { opacity:0; visibility:hidden; }
+}
+
+  </style>
+</head>
+<body>
+   <div id="splashScreen">
+    Kids Center
+  </div>
+
+    <div class="container" id="mainPage">
+    <div class="square left" id="square1">Addition &amp; Subtraction</div>
+    <div class="square right" id="square2">Multiplication &amp; Division</div>
+  </div>
+
+  <div class="inner-page" id="page1">
+    <div class="inner-box" data-level="Level 1">Level 1</div>
+    <div class="inner-box" data-level="Level 2">Level 2</div>
+    <div class="inner-box" data-level="Level 3">Level 3</div>
+    <div class="inner-box" data-level="Level 4">Level 4</div>
+    <div class="inner-box" data-level="Level 5">Level 5</div>
+  </div>
+
+  <div class="inner-page" id="page2">
+    <div class="inner-box" data-level="Level 1">Level 3</div>
+    <div class="inner-box" data-level="Level 2">Level 4</div>
+    <div class="inner-box" data-level="Level 3"> Level 5</div>
+    <div class="inner-box" data-level="Level 4"> Level 6</div>
+    <div class="inner-box" data-level="Level 5"> Level 7</div>
+    <div class="inner-box" data-level="Level 6"> Level 8</div>
+  </div>
+
+  <div id="overlay" class="overlay" style="display:none;"></div>
+
+  <div id="passwordModal" class="password-modal" style="display:none;">
+    <!-- <div>كلمة السر</div> -->
+    <input type="password" id="passwordInput" placeholder="" autocomplete="off" />
+    <button id="submitPassword">Enter</button>
+    <div class="error-message" id="errorMessage"></div>
+  </div>
+
+  <script>
+    const mainPage = document.getElementById('mainPage');
+    const page1 = document.getElementById('page1');
+    const page2 = document.getElementById('page2');
+    const overlay = document.getElementById('overlay');
+    const passwordModal = document.getElementById('passwordModal');
+    const passwordInput = document.getElementById('passwordInput');
+    const submitPassword = document.getElementById('submitPassword');
+    const errorMessage = document.getElementById('errorMessage');
+
+    // Hardcoded passwords and links for demo
+    // You can customize these as needed
+    const passwordData = {
+      "page1": {
+        "Level 1": { password: "1234", link: "https://eyadahmed234511-byte.github.io/level1/" },
+        "Level 2": { password: "2345", link: "https://eyadahmed234511-byte.github.io/level2/" },
+        "Level 3": { password: "3456", link: "https://sarahosny20102011-hue.github.io/level-3/" },
+        "Level 4": { password: "4567", link: "https://sarahosny20102011-hue.github.io/level4/" },
+        "Level 5": { password: "5678", link: "https://sarahosny20102011-hue.github.io/level5/" }
+      },
+      "page2": {
+        "Level 1": { password: "7418", link: "https://sarahosny20102011-hue.github.io/level3times/" },
+        "Level 2": { password: "7536", link: "http://sarahosny20102011-hue.github.io/level4times/" },
+        "Level 3": { password: "2354", link: "https://eyadahmed9854-jpg.github.io/level5/" },
+        "Level 4": { password: "7852", link: "https://eyadahmed9854-jpg.github.io/level6/" },
+        "Level 5": { password: "8752", link: "https://eyadahmed9854-jpg.github.io/level7/" },
+        "Level 6": { password: "5871", link: "https://eyadahmed9854-jpg.github.io/level8times2/" }
+      }
+    };
+
+    let currentPage = null;
+    let currentLevel = null;
+
+    document.getElementById('square1').addEventListener('click', ()=>{
+      mainPage.style.display='none';
+      page1.style.display='flex';
+      currentPage = "page1";
+      revealBoxes(page1);
+    });
+    document.getElementById('square2').addEventListener('click', ()=>{
+      mainPage.style.display='none';
+      page2.style.display='flex';
+      currentPage = "page2";
+      revealBoxes(page2);
+    });
+
+    function revealBoxes(page){
+      const boxes = page.querySelectorAll('.inner-box');
+      boxes.forEach((box,i)=>{
+        box.style.animationDelay = `${i*0.1}s`;
+      });
+    }
+
+    // Add click listeners to inner boxes
+    const allInnerBoxes = document.querySelectorAll('.inner-box');
+    allInnerBoxes.forEach(box => {
+      box.addEventListener('click', () => {
+        if (!currentPage) return;
+        currentLevel = box.getAttribute('data-level') || "Level 1";
+        openPasswordModal();
+      });
+    });
+
+    function openPasswordModal(){
+      passwordInput.value = "";
+      errorMessage.textContent = "";
+      passwordModal.style.display = "block";
+      overlay.style.display = "block";
+      passwordInput.focus();
+    }
+
+    function closePasswordModal(){
+      passwordModal.style.display = "none";
+      overlay.style.display = "none";
+      passwordInput.value = "";
+      errorMessage.textContent = "";
+    }
+
+    submitPassword.addEventListener('click', () => {
+      const enteredPassword = passwordInput.value.trim();
+      if (!enteredPassword) {
+        errorMessage.textContent = "يجب إدخال كلمة السر";
+        return;
+      }
+      const data = passwordData[currentPage][currentLevel];
+      if (!data) {
+        errorMessage.textContent = "خطأ في البيانات";
+        return;
+      }
+      if (enteredPassword === data.password) {
+        closePasswordModal();
+        window.open(data.link, "_blank");
+      } else {
+        errorMessage.textContent = "كلمة السر غير صحيحة";
+      }
+    });
+
+    // Allow Enter key to submit password
+    passwordInput.addEventListener('keydown', (e) => {
+      if (e.key === "Enter") {
+        submitPassword.click();
+      }
+    });
+
+    // Close modal if clicking outside
+    overlay.addEventListener('click', () => {
+      closePasswordModal();
+    });
+ // إظهار الشاشة 3 ثواني ثم الصفحة الرئيسية
+window.addEventListener("load", () => {
+  setTimeout(() => {
+    document.getElementById("splashScreen").style.display = "none";
+    document.getElementById("mainPage").style.display = "flex";
+  }, 3000); // 3 ثواني
+});
+
+ </script>
+</body>
+</html>
